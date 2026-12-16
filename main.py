@@ -60,6 +60,9 @@ def prime(n):
 def rho(n):
     if n % 2 == 0:
         return 2
+    # Local binding: the batched-gcd loop below calls gcd often, and
+    # a global lookup per call is measurable on hard semiprimes.
+    _gcd = gcd
     c = 1
     while True:
         y, r, q, g = 2, 1, 1, 1
@@ -74,14 +77,14 @@ def rho(n):
                     y = (y * y + c) % n
                     if x != y:
                         q = q * (x - y) % n
-                g = gcd(q, n)
+                g = _gcd(q, n)
                 k += 64
             r <<= 1
         if g == n:
             g = 1
             while g == 1:
                 ys = (ys * ys + c) % n
-                g = gcd(abs(x - ys), n)
+                g = _gcd(abs(x - ys), n)
         if g != n:
             return g
         c += 1
